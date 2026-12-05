@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eee7d9"><title>手与物之间 · Dex</title><link rel="stylesheet" href="report.css"><script defer src="data.js"></script><script defer src="frames.js"></script><script defer src="report.js"></script></head>
+<body><main>
+<section id="cover" aria-label="HOT3D 封面"><div class="reel" id="reel"><div class="shot"><video muted playsinline preload="auto" poster="visuals/pitcher-pair.jpg" src="visuals/pitcher-pair.mp4" aria-label="Pitcher 原片与 Sharpa Hand 同步对照"></video><canvas aria-hidden="true"></canvas></div>
+<div class="shot"><video muted playsinline preload="metadata" poster="visuals/mug-pair.jpg" src="visuals/mug-pair.mp4" aria-label="Mug 原片与 Wuji Hand 2.1 同步对照"></video><canvas aria-hidden="true"></canvas></div>
+<div class="shot"><video muted playsinline preload="metadata" poster="visuals/cylinder-pair.jpg" src="visuals/cylinder-pair.mp4" aria-label="Cylinder 原片与 灵巧手 同步对照"></video><canvas aria-hidden="true"></canvas></div>
+</div><div class="glass-edge" aria-hidden="true"></div>
+<div class="cover-title"><h1 lang="en">Pitcher</h1><p id="cover-caption">水壶 · Sharpa Hand</p><div class="filmctrl" aria-label="封面影片"><div id="marks"></div><button id="pause" aria-label="暂停影片">Ⅱ</button></div></div>
+<a class="scroll-cue" href="#method" aria-label="下滑浏览管线"><span class="cue-arrow" aria-hidden="true"></span></a></section>
+<section id="method" class="page" aria-labelledby="pipeline-heading"><div class="inner">
+<div class="mast">手物交互重定向</div><div class="section-head"><h2 id="pipeline-heading">管线</h2><div class="subtabs" id="method-tabs" aria-label="管线视图"><button aria-pressed="true" aria-controls="pipeline-view">输入与处理</button><button aria-pressed="false" aria-controls="runtime-view">Agent Harness</button></div></div>
+<div class="method-body" id="pipeline-view"><p class="intro">一段人手示范依次变成可交互的场景、目标手轨迹与腕指控制。三个阶段沿用同一条源时间轴。</p>
+<div class="flow" aria-label="强弱输入到交付的数据流">
+<div class="flow-col"><div class="node"><b>强输入</b><span>原片与标定<br>物体几何与 GT</span></div><div class="node"><b>弱输入</b><span>原片与可用几何<br>可见的手物接触</span></div></div>
+<div class="flow-col"><div class="node"><b>Prelude</b><span>语义综述、关键节点<br>无手模型与物理初态</span></div></div>
+<div class="flow-col"><div class="node"><b>运动学</b><span>挂载目标手，求解首帧 IK 与全段腕指轨迹</span></div></div>
+<div class="flow-col"><div class="node"><b>动力学</b><span>生成控制，测量物体运动、载荷与承托转移</span></div></div>
+<div class="flow-col"><div class="node"><b>交付</b><span>全段物理回放、逐节点语义签收与指标</span></div></div>
+<svg class="connectors" aria-hidden="true"></svg></div>
+<div class="notes"><div><h3>场景怎样交接</h3><p>Prelude 验证无手场景能完成示范所需的操作。语义综述给出任务和终态，关键节点标出参与对象、接触与承托的变化。</p></div><div><h3>目标怎样取得</h3><p>有 GT 时按源时钟对齐物体位姿。弱输入从原片、几何和接触线索建立参考。迁移到 Sharpa 或 Wuji 时，按目标手的关节与指面求解。</p></div><div><h3>结果怎样核对</h3><p>用质量、重心、摩擦与力矩推定物体需要怎样承托，再调腕指。Agent 把实测位姿、指面载荷与原片、关键节点及可用 GT 对照，决定选版。</p></div></div></div>
+<div class="method-body" id="runtime-view" hidden><p class="intro">同一 Agent 从全段示范中定位问题，在短窗试控并对照物体响应，再把有效修改沿父版接回全段。</p>
+<div class="flow loop" aria-label="Agent 试控和证据反馈循环">
+<div class="flow-col"><div class="node"><b>读取当前状态</b><span>源节点、最佳候选、待解问题</span></div></div>
+<div class="flow-col"><div class="node"><b>选择方法</b><span>查 Skill、用工具或改本案脚本</span></div></div>
+<div class="flow-col"><div class="node"><b>工作台试控</b><span>MuJoCo 积分、接触取证与仿真摄影</span></div></div>
+<div class="flow-col"><div class="node"><b>对照父版</b><span>查物体效果及下一节点，保留、回退或签收</span></div></div>
+<svg class="connectors" aria-hidden="true"></svg></div>
+<div class="notes"><div><h3>工作台与观察</h3><p>按物体和时窗查力、矩、净空和掌内滑移。对齐源节点、原片与 GT，可在仿真中拍全景、操作、接触特写各五个角度，也可只拍本侧与对侧。单独重拍遮挡或信息重复的画面。</p><button class="text-link" id="view-open">查看三组五张实拍 ↗</button></div>
+<div><h3>历史与恢复</h3><p>控制、源时钟、图像与回执按引用归档。会话按序追加，持续记录最佳父版、失败假设与下一步。上下文压缩后，Agent 仍可取回原件，复用同版图像与试控结果。</p></div>
+<div><h3>Skill 的披露与积累</h3><p>先展示方法的适用条件，按需展开范例、源码和本案输入。Agent 可直接运行或改成本案脚本。临时版本随会话保存，结案复盘时把可迁移的方法收回共享库。</p></div></div></div></div></section>
+<section id="demo" class="page" aria-labelledby="results-heading"><div class="inner">
+<div class="mast"><span lang="en">OakInk2</span><i aria-hidden="true"></i>近 50 例</div><h2 id="results-heading">物体表面重建精度</h2>
+<div class="metrics" aria-label="项目近50例汇总"><div><b>76.13<span>%</span></b><small>F-5 ↑</small></div><div><b>83.21<span>%</span></b><small>F-10 ↑</small></div><div><b>1.891</b><small>CD ↓ · 10⁻²</small></div></div>
+<div class="tablebox"><table><thead><tr><th>方法</th><th>视频数</th><th>F-5 ↑</th><th>F-10 ↑</th><th>CD ↓</th></tr></thead><tbody><tr><th scope="row">HO</th><td>25</td><td>28.46</td><td>52.18</td><td>4.64</td></tr><tr><th scope="row">IHOI</th><td>25</td><td>13.22</td><td>24.29</td><td>7.75</td></tr><tr><th scope="row">HORSE</th><td>25</td><td>14.85</td><td>31.97</td><td>6.94</td></tr><tr><th scope="row">MCC-HO</th><td>25</td><td>27.61</td><td>50.35</td><td>4.14</td></tr><tr><th scope="row">G-HOP</th><td>25</td><td>24.69</td><td>43.87</td><td>4.94</td></tr><tr><th scope="row">FoundationPose</th><td>25</td><td>30.92</td><td>53.20</td><td>4.26</td></tr><tr><th scope="row">Any6D</th><td>25</td><td>47.31</td><td>68.19</td><td>2.91</td></tr><tr><th scope="row">Do as I Do</th><td>25</td><td>49.84</td><td>61.15</td><td>2.24</td></tr><tr><th scope="row">Demo2Skill</th><td>25</td><td>61.99</td><td>79.28</td><td>2.22</td></tr></tbody><tfoot><tr><th>Dex</th><td>近 50</td><td>76.13</td><td>83.21</td><td>1.891</td></tr></tfoot></table></div><p class="footnote">Dex 为近 50 例汇总，对照方法各使用 25 段。F-5、F-10 的距离阈值分别取参考物体包围盒对角线的 5% 和 10%。</p>
+<div class="gallery-head"><h3>操作演示集</h3><span class="counter" aria-live="polite">19 / 19</span></div>
+<p class="gallery-summary">本页 19 段全段等权均值　F-5 <span class="summary-value">78.22%</span>　F-10 <span class="summary-value">87.64%</span>　CD <span class="summary-value">1.769</span></p>
+<div class="filters" id="filters" aria-label="按任务类型筛选"></div><div id="films" class="gallery"></div>
+</div></section>
+</main>
+<nav class="page-nav" aria-label="章节导航" aria-hidden="true" inert><a href="#cover" aria-current="page">封面</a><a href="#method">管线</a><a href="#demo" lang="en">Demo</a></nav>
+<dialog id="view-dialog"><div class="dialog-head"><h3>同节点多机位观察</h3><button id="close-dialog">关闭 ×</button></div><div class="subtabs" id="view-tabs"><button>全景</button><button>操作</button><button>特写</button></div><div class="pair"><figure><img id="rgb" alt="原片"><figcaption id="rgb-time"></figcaption></figure><figure><img id="sim" alt="仿真机位"><figcaption id="sim-time"></figcaption></figure></div><div class="thumbnails" id="thumbs"></div></dialog>
+</body></html>
