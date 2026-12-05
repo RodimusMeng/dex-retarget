@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eee7d9"><title>手与物之间 · Dex</title><link rel="stylesheet" href="report.css"><script defer src="data.js"></script><script defer src="frames.js"></script><script defer src="report.js"></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eee7d9"><title>手与物之间 · Dex</title><link rel="stylesheet" href="report.css?v=2"><script defer src="data.js"></script><script defer src="frames.js"></script><script defer src="report.js"></script></head>
 <body><main>
 <section id="cover" aria-label="HOT3D 封面"><div class="reel" id="reel"><div class="shot"><video muted playsinline preload="auto" poster="visuals/pitcher-pair.jpg" src="visuals/pitcher-pair.mp4" aria-label="Pitcher 原片与 Sharpa Hand 同步对照"></video><canvas aria-hidden="true"></canvas></div>
 <div class="shot"><video muted playsinline preload="metadata" poster="visuals/mug-pair.jpg" src="visuals/mug-pair.mp4" aria-label="Mug 原片与 Wuji Hand 2.1 同步对照"></video><canvas aria-hidden="true"></canvas></div>
@@ -9,31 +9,115 @@
 <a class="scroll-cue" href="#method" aria-label="下滑浏览管线"><span class="cue-arrow" aria-hidden="true"></span></a></section>
 <section id="method" class="page" aria-labelledby="pipeline-heading"><div class="inner">
 <div class="mast">手物交互重定向</div><div class="section-head"><h2 id="pipeline-heading">管线</h2><div class="subtabs" id="method-tabs" aria-label="管线视图"><button aria-pressed="true" aria-controls="pipeline-view">输入与处理</button><button aria-pressed="false" aria-controls="runtime-view">Agent Harness</button></div></div>
-<div class="method-body" id="pipeline-view"><p class="intro">一段人手示范依次变成可交互的场景、目标手轨迹与腕指控制。三个阶段沿用同一条源时间轴。</p>
-<div class="flow" aria-label="强弱输入到交付的数据流">
-<div class="flow-col"><div class="node"><b>强输入</b><span>原片与标定<br>物体几何与 GT</span></div><div class="node"><b>弱输入</b><span>原片与可用几何<br>可见的手物接触</span></div></div>
-<div class="flow-col"><div class="node"><b>Prelude</b><span>语义综述、关键节点<br>无手模型与物理初态</span></div></div>
-<div class="flow-col"><div class="node"><b>运动学</b><span>挂载目标手，求解首帧 IK 与全段腕指轨迹</span></div></div>
-<div class="flow-col"><div class="node"><b>动力学</b><span>生成控制，测量物体运动、载荷与承托转移</span></div></div>
-<div class="flow-col"><div class="node"><b>交付</b><span>全段物理回放、逐节点语义签收与指标</span></div></div>
-<svg class="connectors" aria-hidden="true"></svg></div>
-<div class="notes"><div><h3>场景怎样交接</h3><p>Prelude 验证无手场景能完成示范所需的操作。语义综述给出任务和终态，关键节点标出参与对象、接触与承托的变化。</p></div><div><h3>目标怎样取得</h3><p>有 GT 时按源时钟对齐物体位姿。弱输入从原片、几何和接触线索建立参考。迁移到 Sharpa 或 Wuji 时，按目标手的关节与指面求解。</p></div><div><h3>结果怎样核对</h3><p>用质量、重心、摩擦与力矩推定物体需要怎样承托，再调腕指。Agent 把实测位姿、指面载荷与原片、关键节点及可用 GT 对照，决定选版。</p></div></div></div>
-<div class="method-body" id="runtime-view" hidden><p class="intro">同一 Agent 从全段示范中定位问题，在短窗试控并对照物体响应，再把有效修改沿父版接回全段。</p>
-<div class="flow loop" aria-label="Agent 试控和证据反馈循环">
-<div class="flow-col"><div class="node"><b>读取当前状态</b><span>源节点、最佳候选、待解问题</span></div></div>
-<div class="flow-col"><div class="node"><b>选择方法</b><span>查 Skill、用工具或改本案脚本</span></div></div>
-<div class="flow-col"><div class="node"><b>工作台试控</b><span>MuJoCo 积分、接触取证与仿真摄影</span></div></div>
-<div class="flow-col"><div class="node"><b>对照父版</b><span>查物体效果及下一节点，保留、回退或签收</span></div></div>
-<svg class="connectors" aria-hidden="true"></svg></div>
-<div class="notes"><div><h3>工作台与观察</h3><p>按物体和时窗查力、矩、净空和掌内滑移。对齐源节点、原片与 GT，可在仿真中拍全景、操作、接触特写各五个角度，也可只拍本侧与对侧。单独重拍遮挡或信息重复的画面。</p><button class="text-link" id="view-open">查看三组五张实拍 ↗</button></div>
-<div><h3>历史与恢复</h3><p>控制、源时钟、图像与回执按引用归档。会话按序追加，持续记录最佳父版、失败假设与下一步。上下文压缩后，Agent 仍可取回原件，复用同版图像与试控结果。</p></div>
-<div><h3>Skill 的披露与积累</h3><p>先展示方法的适用条件，按需展开范例、源码和本案输入。Agent 可直接运行或改成本案脚本。临时版本随会话保存，结案复盘时把可迁移的方法收回共享库。</p></div></div></div></div></section>
+<div class="method-body" id="pipeline-view">
+  <p class="intro">从人手原片还原物体要完成的动作，再求目标手怎样到达、怎样施力。场景、轨迹和实控共同沿用一条源时间轴，阶段之间交接可直接运行的工件。</p>
+  <div class="flow" aria-label="强弱输入到交付的数据流">
+    <div class="flow-col"><div class="node"><b>强输入</b><span>原片与标定<br>物体几何与 GT</span></div><div class="node"><b>弱输入</b><span>原片与可用几何<br>可见的手物接触</span></div></div>
+    <div class="flow-col"><div class="node"><b>Prelude</b><span>语义综述与关键节点<br>可交互无手场景</span></div></div>
+    <div class="flow-col"><div class="node"><b>运动学</b><span>目标手挂载、首帧 IK<br>全段腕指参考</span></div></div>
+    <div class="flow-col"><div class="node"><b>动力学</b><span>实际腕指控制<br>物体轨迹与接触载荷</span></div></div>
+    <div class="flow-col"><div class="node"><b>交付</b><span>整段物理与语义签收<br>同钟原片对照与指标</span></div></div>
+    <svg class="connectors" aria-hidden="true"></svg>
+  </div>
+  <div class="mechanisms" aria-label="管线各阶段机制">
+    <details class="mechanism" open>
+      <summary><span><strong>强输入与弱输入</strong><small>源证据怎样确定全段物体目标</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>强输入 · 用真实轨迹确定物体目标</h4><p>把原片、标定和物体 GT 对齐到同一时间轴。规划时能查到物体每一段的位姿、静置区间和松手后末态。手要做的是把物体带到这些状态，同时保住它与支架、容器或邻物的关系。</p></div>
+        <div><h4>弱输入 · 从可见关系重建目标</h4><p>用原片和可用几何推断接近方向、接触面、机构动作和物体的先后状态。遇到遮挡时，结合前后可见帧和物理约束缩小解释范围。与强输入共用后面的装配、求解和实控流程。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>Prelude</strong><small>从示范、几何和物性得到可交付的无手场景</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>理解动作 · 综述与节点各有分工</h4><p>语义综述说明全段要完成什么、双手怎样分工、物体最后应处于什么状态。关键节点把这些意图落到时间轴，标出何时建立接触、谁在承托、何时换手、机构怎样动作，以及撤手后应保持什么。</p></div>
+        <div><h4>构建场景 · 把视觉关系变成物理关系</h4><p>对齐原片和资产，在 MuJoCo 中装配物体、功能部件与环境。从外形进一步确定哪里能接触、沿什么轴运动、靠哪里承托。语义整理和场景搭建可以并行，彼此通过同一批对象和节点对照。</p></div>
+        <div class="mechanism-wide"><h4>验证功能 · 在装手前先试物体</h4><p>先确认无手场景本身能做出所需动作。例如验证插口是否可进入、滑轨能否走完、物体放下后是否能由目标表面承托。通过的场景、初态和任务说明一起成为后续求解的起点。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>运动学</strong><small>从物体的目标位姿与手物关系，求不同手型的全段轨迹</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>先定物体关系，再求手</h4><p>从物体目标位姿和原片里的指掌关系推导接近方向、有效握位、接触时刻和撤离路径。以物体的局部坐标描述这些关系，换手型时仍能沿用同一个操作意图。</p></div>
+        <div><h4>从首帧 IK 到全段腕指轨迹</h4><p>把目标手装入场景，按 Sharpa、Wuji 等本体各自的关节轴、限位和接触面求首帧 IK，再把接近、握持、转移及释放接成全段。用 FK、净空和同钟画面验证可达性及衔接，必要时只调整影响该节点的腕指。</p></div>
+        <div class="mechanism-wide"><h4>把手法交给物理验证</h4><p>运动学能看出手能否到达指定位置、哪块指面会先碰、路径会不会被挡住。抓住后是否承得住物体、换手时是否会滑脱、撤手后是否会漂移，要看动力学的真实响应。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>动力学与签收</strong><small>从对象承托需求出发，实控验证握持、功能和末态</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>从物体的承托需求倒推控制</h4><p>从质量、重心、惯量、摩擦、接触法向和力臂推算物体所需的力和力矩。先弄清环境和另一只手已提供多少承托，再决定哪些指面补足载荷、手腕如何协同，以及何时卸力。</p></div>
+        <div><h4>用真实接触把假设变成证据</h4><p>运行 MuJoCo 观察物体实际位姿、滑移、手与环境的载荷分担、功能关节行程。对照同钟原片、GT 和节点，区分指尖碰到了与实际接住了。局部改善也要复查下一节点，例如换握更稳是否影响最后落座。</p></div>
+        <div class="mechanism-wide"><h4>由原 Agent 完成整段签收</h4><p>候选先用短窗试明确问题，再回到全段查看物体、机构和邻物。物理通过确认动作可实际执行，语义签收确认原示范各节点及释放后的末态真正完成。Agent 据此选版，也可回到效果更好的旧版。</p></div>
+      </div>
+    </details>
+  </div>
+</div>
+<div class="method-body" id="runtime-view" hidden>
+  <p class="intro">同一 Agent 负责判断、试控与选版。Harness 提供阶段工具、工作区和可恢复的证据，使每一轮物理结果都能直接驱动下一轮决定。</p>
+  <div class="flow loop" aria-label="Agent 试控和证据反馈循环">
+    <div class="flow-col"><div class="node"><b>定位源节点</b><span>全段任务、最佳父版、最早失效</span></div></div>
+    <div class="flow-col"><div class="node"><b>提出物理假设</b><span>选适用方法，预计物体效果</span></div></div>
+    <div class="flow-col"><div class="node"><b>工作台试控</b><span>积分、量测、原片与仿真对照</span></div></div>
+    <div class="flow-col"><div class="node"><b>选版并写回</b><span>比对父版与后续节点，接续下一轮</span></div></div>
+    <svg class="connectors" aria-hidden="true"></svg>
+  </div>
+  <div class="mechanisms" aria-label="Agent Harness 各模块机制">
+    <details class="mechanism" open>
+      <summary><span><strong>Loop · 从假设到实控结果</strong><small>按物体效果做诊断、试验和取舍</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>定位问题并提出可验证的假设</h4><p>Agent 从全段综述、关键节点、原片与 GT 找到最早失效的物体关系。以当前最佳候选为基线，明确改哪段手法、期望出现什么物理变化，以及哪项观察足以推翻假设。</p></div>
+        <div><h4>按问题选择循环尺度</h4><p>单一承托疑问可以先查已有载荷、补拍一个机位，或从已有状态试一小段。改动可能传播到换手、落座或释放时，就继续跑到下一节点或直接跑整段。每次实控回来的物体响应进入下一轮判断。</p></div>
+        <div class="mechanism-wide"><h4>保住有效部分，再继续改</h4><p>沿父版局部调整，保留已证实的成功开场和其他动作。比较同一对象、同一时刻的新旧结果，Agent 自己决定继承、回退或签收。Harness 负责把工具、物理结果和版本历史接回同一会话。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>工作台 · 物理量测、仿真摄影与代码</strong><small>查对象、看接触、执行控制与自写量测在同一案内完成</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>让 Agent 自己问物体发生了什么</h4><p>工作台把同案的原片、GT、真实编译模型、手部轨迹和实控放在一起。可查材料与几何、力矩、掌内滑移、接触载荷、关节行程和净空。需要判断杯子是否真被托住时，可将指面载荷和物体运动放到同一时窗查看。</p></div>
+        <div><h4>用三组五张看清手物关系</h4><p>先从源关键节点提出要区分的物理问题。全景、操作、接触特写各拍五个不同方向，每张都说明增添了什么。遮挡、重复或无信息增量的画面单独补拍。本侧／对侧可独立发起，图像与同钟原片、GT、实测载荷互相核对。</p><button class="text-link" id="view-open">查看三组五张仿真对照 ↗</button></div>
+        <div class="mechanism-wide"><h4>已有工具可运行，也能写新工具</h4><p>常用动作可以直接运行已验证的方法。遇到新问题，Agent 可在本案改写脚本、运行局部仿真、绘制诊断图或生成腕指调整，在工作台把实际观察接回下一轮控制。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>历史读取 · 工作集、原件与恢复</strong><small>保留决定所需的上下文，原始证据按引用随时读回</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>分开当前工作集与完整历史</h4><p>当前工作集保留最佳候选、相关节点、已确认的物理事实、失败假设和下一步。会话原始事件、长回执、控制和图像独立归档。Agent 从当前状态继续思考，需要追溯时可以直达原始结果，或一次读取多个相关字段。</p></div>
+        <div><h4>上下文压缩与断点恢复</h4><p>会话按轮追加，达到上下文压力时压缩较早内容，同时保留当前决策和原始证据的引用。恢复仍能就地使用原候选、实际结果和本案临时方法，避免把整案读一遍。</p></div>
+        <div class="mechanism-wide"><h4>历史读回的实测成本</h4><p>44 个会话的 986 轮里，共有 1,204 次历史读取，165 次重复读取的参数与结果都相同。50 个只读历史的模型轮累计等待 11.48 分钟。工作集与定向读回减少的主要是搜索证据的模型往返。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>Skill · 发现、执行与滚动维护</strong><small>把历史方法放到 Agent 能直接查看、运行和改写的位置</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>库按问题组织</h4><p>把 HOT3D 和后续案例的方法按受力与承托、抓握与净空、机构方向、表面与工具作用、多角度观察、腕指修订和全段复查组织起来。条目并存方法说明、原代码、适用情形与实测例子。</p></div>
+        <div><h4>渐进披露，先复用再扩展</h4><p>先给 Agent 看当前问题相关的短卡，再按需展开做法、适用条件和代码。适用就调用，部分适用就从旧方法做本案变体，新问题再从零写。这样既能直接用旧经验，也让 Agent 按物体和手型调整自己的方法。</p></div>
+        <div class="mechanism-wide"><h4>随会话累积，结案回到共享库</h4><p>新脚本在本案里保留，可跨轮继续修改和复用。结案时由 Agent 回看哪些方法真正帮助了决策，把可迁移的部分改成可配置方法，保留实测依据和反例，供下一案发现。</p></div>
+      </div>
+    </details>
+    <details class="mechanism">
+      <summary><span><strong>缓存 · 同版计算、像素与模型请求前缀</strong><small>为什么重复试控不用重复计算，模型怎样命中上下文</small></span></summary>
+      <div class="mechanism-content">
+        <div><h4>计算与图片缓存</h4><p>同版仿真可保留已算前缀，局部控制试验从接合点继续。相同状态和机位直接读取已有渲染，相同像素只存一份，证据仍保留各自的源帧和候选。三组五张的一次恢复实测复用了 15 张图，耗时从 22.28 秒降至 3.18 秒。</p></div>
+        <div><h4>模型缓存依赖稳定前缀</h4><p>把角色说明、工具、源材料和已收到的图像按原顺序放在前面，新内容往后追加。替换或挪动旧图会从差异处截断可命中的前缀。供应方支持时，沿原响应只发送新增内容。上下文压缩则开启新的前缀。</p></div>
+        <figure class="cache-study mechanism-wide">
+          <figcaption><strong>历史样本 · 缓存 token 占输入 token</strong><span>986 轮，983 次请求有计量；各组可重叠。</span></figcaption>
+          <div class="cache-series">
+            <div><span>正常追加</span><meter min="0" max="100" value="85.38" aria-label="正常追加缓存占比">85.38%</meter><b>85.38%</b></div>
+            <div><span>上一轮图片改变前缀</span><meter min="0" max="100" value="68.03" aria-label="图片改变前缀时的缓存占比">68.03%</meter><b>68.03%</b></div>
+            <div><span>上下文压缩后</span><meter min="0" max="100" value="58.22" aria-label="上下文压缩后的缓存占比">58.22%</meter><b>58.22%</b></div>
+          </div>
+        </figure>
+      </div>
+    </details>
+  </div>
+</div>
+</div></section>
 <section id="demo" class="page" aria-labelledby="results-heading"><div class="inner">
 <div class="mast"><span lang="en">OakInk2</span><i aria-hidden="true"></i>近 50 例</div><h2 id="results-heading">物体表面重建精度</h2>
 <div class="metrics" aria-label="项目近50例汇总"><div><b>76.13<span>%</span></b><small>F-5 ↑</small></div><div><b>83.21<span>%</span></b><small>F-10 ↑</small></div><div><b>1.891</b><small>CD ↓ · 10⁻²</small></div></div>
 <div class="tablebox"><table><thead><tr><th>方法</th><th>视频数</th><th>F-5 ↑</th><th>F-10 ↑</th><th>CD ↓</th></tr></thead><tbody><tr><th scope="row">HO</th><td>25</td><td>28.46</td><td>52.18</td><td>4.64</td></tr><tr><th scope="row">IHOI</th><td>25</td><td>13.22</td><td>24.29</td><td>7.75</td></tr><tr><th scope="row">HORSE</th><td>25</td><td>14.85</td><td>31.97</td><td>6.94</td></tr><tr><th scope="row">MCC-HO</th><td>25</td><td>27.61</td><td>50.35</td><td>4.14</td></tr><tr><th scope="row">G-HOP</th><td>25</td><td>24.69</td><td>43.87</td><td>4.94</td></tr><tr><th scope="row">FoundationPose</th><td>25</td><td>30.92</td><td>53.20</td><td>4.26</td></tr><tr><th scope="row">Any6D</th><td>25</td><td>47.31</td><td>68.19</td><td>2.91</td></tr><tr><th scope="row">Do as I Do</th><td>25</td><td>49.84</td><td>61.15</td><td>2.24</td></tr><tr><th scope="row">Demo2Skill</th><td>25</td><td>61.99</td><td>79.28</td><td>2.22</td></tr></tbody><tfoot><tr><th>Dex</th><td>近 50</td><td>76.13</td><td>83.21</td><td>1.891</td></tr></tfoot></table></div><p class="footnote">Dex 为近 50 例汇总，对照方法各使用 25 段。F-5、F-10 的距离阈值分别取参考物体包围盒对角线的 5% 和 10%。</p>
 <div class="gallery-head"><h3>操作演示集</h3><span class="counter" aria-live="polite">19 / 19</span></div>
-<p class="gallery-summary">本页 19 段全段等权均值　F-5 <span class="summary-value">78.22%</span>　F-10 <span class="summary-value">87.64%</span>　CD <span class="summary-value">1.769</span></p>
 <div class="filters" id="filters" aria-label="按任务类型筛选"></div><div id="films" class="gallery"></div>
 </div></section>
 </main>

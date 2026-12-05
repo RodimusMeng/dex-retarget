@@ -201,9 +201,59 @@ h2,.gallery-head h3 {font: 600 clamp(37px,4vw,68px)/1.2 var(--serif); letter-spa
 .connectors {position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; color: #8d7b61; overflow: visible; pointer-events: none}
 .flow-line,.return-line {fill: none; stroke: currentColor; stroke-width: 1.35}
 .return-line {stroke-dasharray: 4 4}
-.notes {display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(24px,3.8vw,60px); border-top: 1px solid var(--rule); padding-top: 25px}
-.notes h3 {font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 7px}
-.notes p,.footnote,.gallery-summary {color: var(--muted); font-size: 15px; line-height: 1.85}
+.mechanisms {border-block: 1px solid var(--rule)}
+.mechanism + .mechanism {border-top: 1px solid var(--rule)}
+.mechanism summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px clamp(8px,1.35vw,20px);
+  list-style: none;
+  cursor: pointer;
+}
+.mechanism summary::-webkit-details-marker {display: none}
+.mechanism summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-inline: 7px 3px;
+  flex-shrink: 0;
+  border: solid var(--accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .22s var(--ease);
+}
+.mechanism[open] summary::after {transform: translateY(2px) rotate(225deg)}
+.mechanism summary:focus-visible {outline: 2px solid var(--accent); outline-offset: -2px}
+.mechanism summary strong {display: block; font-size: clamp(16px,1.35vw,21px); font-weight: 600}
+.mechanism summary small {display: block; color: var(--muted); font-size: 13px; margin-top: 2px; line-height: 1.5}
+.mechanism[open] summary,.mechanism summary:hover {background: #dbcfb535}
+.mechanism-content {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 20px clamp(22px,3.5vw,56px);
+  padding: 17px clamp(8px,1.35vw,20px) 23px;
+}
+.mechanism-content h4 {font-size: 15px; font-weight: 610; margin-bottom: 5px}
+.mechanism-content p,.footnote {color: var(--muted); font-size: 15px; line-height: 1.85}
+.mechanism-wide {grid-column: 1 / -1}
+.cache-study {
+  background: #e5dbc8;
+  border: 1px solid var(--rule);
+  border-radius: 13px;
+  padding: clamp(12px,2vw,26px);
+}
+.cache-study figcaption {display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px}
+.cache-study figcaption strong {font-size: 15px; font-weight: 610}
+.cache-study figcaption span {color: var(--muted); font-size: 13px}
+.cache-series {display: grid; gap: 5px; margin-top: 12px}
+.cache-series > div {display: grid; grid-template-columns: minmax(0,10em) minmax(0,1fr) 4.4em; align-items: center; column-gap: 12px; font-size: 13px}
+.cache-series meter {width: 100%; height: 12px; appearance: none; background: #b7a48750; border: 0; border-radius: 8px}
+.cache-series meter::-webkit-meter-bar {background: #b7a48750; border: 0; border-radius: 8px}
+.cache-series meter::-webkit-meter-optimum-value {background: #8b6a4c; border-radius: 8px}
+.cache-series meter::-moz-meter-bar {background: #8b6a4c; border-radius: 8px}
+.cache-series b {text-align: right; font: 560 17px var(--numbers); font-variant-numeric: lining-nums tabular-nums}
 .text-link {color: var(--accent); border-bottom: 1px solid #9f8e74; font-size: 14px; padding: 2px 0; margin-top: 10px}
 #demo .inner {border-top: 1px solid var(--rule)}
 .metrics {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: clamp(23px,3.2vh,42px) 0 clamp(25px,4vh,44px)}
@@ -226,7 +276,6 @@ tfoot td,tfoot th {font-weight: 600; border-color: #b5a78e}
 .footnote {font-size: 13px}
 .gallery-head {margin-top: clamp(50px,8vh,98px)}
 .gallery-head h3 {font-size: clamp(31px,3.3vw,53px)}
-.gallery-summary {margin-top: 10px; font-variant-numeric: lining-nums tabular-nums}
 .filters {margin: 14px 0 22px; flex-wrap: wrap; row-gap: 0}
 .counter,.casebar {font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums}
 .gallery {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 25px 20px}
@@ -237,7 +286,7 @@ tfoot td,tfoot th {font-weight: 600; border-color: #b5a78e}
 .caseinfo p {color: var(--muted); font-size: 14px; margin-top: 3px}
 .numbers {display: flex; gap: 18px; border-top: 1px solid var(--rule); padding-top: 8px; margin-top: 12px}
 .numbers span {color: var(--muted); font-size: 12px}
-.numbers b,.summary-value {font-family: var(--numbers); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; font-size: 16px; font-weight: 510}
+.numbers b {font-family: var(--numbers); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; font-size: 16px; font-weight: 510}
 .player {position: relative}
 .player-stage {position: relative; aspect-ratio: var(--film-ratio); width: 100%; overflow: hidden; background: #252630}
 .enhanced .player-stage {cursor: pointer}
@@ -279,11 +328,12 @@ dialog::backdrop {background: #20243191; -webkit-backdrop-filter: blur(5px); bac
     box-shadow: inset 0 1px #fff7e773, 0 8px 22px #68533a08;
   }
   .flow.loop {padding-bottom: clamp(39px,3vw,52px)}
+  .mechanism-content:has(> div.mechanism-wide:last-child) {grid-template-columns: repeat(3,minmax(0,1fr))}
+  .mechanism-content > div.mechanism-wide {grid-column: auto}
 }
 @media (max-width:900px) {
   :root {--rail-width: 57px; --text-edge: 4.2vw}
   .gallery {grid-template-columns: 1fr}
-  .notes {gap: 18px}
   .node {padding: 9px}
 }
 @media (max-width:700px) {
@@ -304,9 +354,11 @@ dialog::backdrop {background: #20243191; -webkit-backdrop-filter: blur(5px); bac
   .node {flex: 1; min-height: 47px; max-width: 325px; text-align: center; padding: 6px}
   .node b {font-size: 14px}
   .node span {margin-top: 0; font-size: 12px}
-  .notes {grid-template-columns: 1fr; gap: 14px; padding-top: 14px}
-  .notes h3 {font-size: 15px; margin-bottom: 2px}
-  .notes p,.gallery-summary {font-size: 14px}
+  .mechanism summary {padding-block: 14px}
+  .mechanism-content {grid-template-columns: 1fr; gap: 14px}
+  .mechanism-content p {font-size: 14px}
+  .cache-series > div {grid-template-columns: minmax(0,7.5em) minmax(0,1fr) 3.8em; column-gap: 6px; font-size: 12px; line-height: 1.35}
+  .cache-series b {font-size: 15px}
   .metrics {margin: 20px 0 25px}
   .metrics > div {padding-left: 9px}
   .metrics b {font-size: clamp(25px,7.5vw,48px)}
@@ -331,7 +383,7 @@ dialog::backdrop {background: #20243191; -webkit-backdrop-filter: blur(5px); bac
 }
 @media (prefers-reduced-motion:reduce) {
   html {scroll-behavior: auto}
-  .page-nav,.page-nav::before,.page-nav a,.reel,.scroll-cue {transition: none}
+  .page-nav,.page-nav::before,.page-nav a,.reel,.scroll-cue,.mechanism summary::after {transition: none}
   .cue-arrow,.method-body:not([hidden]) {animation: none}
 }
 @media (prefers-reduced-transparency:reduce) {
