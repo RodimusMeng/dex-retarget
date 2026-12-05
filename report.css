@@ -227,17 +227,60 @@ h2,.gallery-head h3 {font: 600 clamp(37px,4vw,68px)/1.2 var(--serif); letter-spa
 .mechanism[open] summary::after {transform: translateY(2px) rotate(225deg)}
 .mechanism summary:focus-visible {outline: 2px solid var(--accent); outline-offset: -2px}
 .mechanism summary strong {display: block; font-size: clamp(16px,1.35vw,21px); font-weight: 600}
-.mechanism summary small {display: block; color: var(--muted); font-size: 13px; margin-top: 2px; line-height: 1.5}
 .mechanism[open] summary,.mechanism summary:hover {background: #dbcfb535}
 .mechanism-content {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 20px clamp(22px,3.5vw,56px);
+  gap: 14px;
   padding: 17px clamp(8px,1.35vw,20px) 23px;
 }
-.mechanism-content h4 {font-size: 15px; font-weight: 610; margin-bottom: 5px}
-.mechanism-content p,.footnote {color: var(--muted); font-size: 15px; line-height: 1.85}
-.mechanism-wide {grid-column: 1 / -1}
+.diagram-note,.footnote {color: var(--muted); font-size: 14px; line-height: 1.75}
+.mechanism-steps,.mechanism-tags {list-style: none; padding: 0; margin: 0}
+.mechanism-steps {display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 22px}
+.mechanism-steps li {
+  min-width: 0;
+  position: relative;
+  border: 1px solid #c3b69f;
+  border-radius: 11px;
+  padding: 11px 12px;
+  background: linear-gradient(145deg,#f5eee3,#e7decf);
+}
+.mechanism-steps li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  color: #86735c;
+}
+.mechanism-steps b,.mechanism-steps span {display: block}
+.mechanism-steps b {font-weight: 610; font-size: 14px}
+.mechanism-steps span {color: var(--muted); font-size: 13px; line-height: 1.55; margin-top: 2px}
+.mechanism-tags {display: flex; flex-wrap: wrap; gap: 6px}
+.mechanism-tags li {padding: 3px 10px; border: 1px solid var(--rule); color: var(--accent); border-radius: 20px; font-size: 12px; background: #f5eee3}
+.input-lanes {display: grid; grid-template-columns: minmax(0,1fr) minmax(115px,23%); gap: 7px 12px}
+.input-lanes div {display: grid; grid-template-columns: minmax(4.2em,.6fr) minmax(0,1.8fr) minmax(0,1.2fr); gap: 7px; align-items: center; padding: 8px 10px; background: #f3ebdf; border: 1px solid var(--rule); border-radius: 8px; font-size: 13px}
+.input-lanes div span:last-child {color: var(--accent)}
+.input-lanes strong {grid-area: 1 / 2 / 3; display: grid; align-content: center; justify-items: center; padding: 6px; text-align: center; border: 1px solid #b9a78b; border-radius: 10px; background: #e1d4bf; font-size: 13px; line-height: 1.5}
+.motion-line {display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 13px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font-size: 13px}
+.motion-line span {color: var(--muted); margin-right: 15px}
+.diagram-compare {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; color: var(--muted); font-size: 13px}
+.diagram-compare p {padding: 7px 10px; border-left: 2px solid #a58b6a; background: #e2d6c343}
+.diagram-compare b {color: var(--ink); margin-right: 4px}
+.tool-views {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px}
+.tool-views figure {overflow: hidden; border-radius: 10px; background: #e2d8c6}
+.tool-views img {display: block; width: 100%; aspect-ratio: 2.2; object-fit: cover}
+.tool-views figcaption {padding: 4px 8px; color: var(--muted); font-size: 12px}
+.tool-note .text-link {margin-top: 4px}
+.memory-stack {display: grid; gap: 4px}
+.memory-stack div {display: grid; grid-template-columns: minmax(6.8em,.25fr) minmax(0,1fr); align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #c3b69f; border-radius: 8px; background: #ebe0cd; font-size: 13px}
+.memory-stack div:nth-child(2) {margin-left: 12px; background: #f0e6d6}
+.memory-stack div:nth-child(3) {margin-left: 24px; background: #f4ede2}
+.memory-stack span {color: var(--muted)}
+.prefix-flow {display: grid; gap: 5px}
+.prefix-flow div {display: grid; grid-template-columns: .9fr 1.2fr repeat(3,1fr) .8fr; align-items: stretch; gap: 4px; text-align: center; font-size: 13px}
+.prefix-flow b,.prefix-flow span,.prefix-flow em {display: grid; place-items: center; min-width: 0; padding: 5px 3px; border-radius: 6px}
+.prefix-flow span {background: #e0d3bd; color: #504331}
+.prefix-flow em {background: #7a5e44; color: #fffcf2; font-style: normal}
 .cache-study {
   background: #e5dbc8;
   border: 1px solid var(--rule);
@@ -328,8 +371,6 @@ dialog::backdrop {background: #20243191; -webkit-backdrop-filter: blur(5px); bac
     box-shadow: inset 0 1px #fff7e773, 0 8px 22px #68533a08;
   }
   .flow.loop {padding-bottom: clamp(39px,3vw,52px)}
-  .mechanism-content:has(> div.mechanism-wide:last-child) {grid-template-columns: repeat(3,minmax(0,1fr))}
-  .mechanism-content > div.mechanism-wide {grid-column: auto}
 }
 @media (max-width:900px) {
   :root {--rail-width: 57px; --text-edge: 4.2vw}
@@ -355,8 +396,12 @@ dialog::backdrop {background: #20243191; -webkit-backdrop-filter: blur(5px); bac
   .node b {font-size: 14px}
   .node span {margin-top: 0; font-size: 12px}
   .mechanism summary {padding-block: 14px}
-  .mechanism-content {grid-template-columns: 1fr; gap: 14px}
-  .mechanism-content p {font-size: 14px}
+  .mechanism-steps {grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px}
+  .mechanism-steps li:not(:last-child)::after {display: none}
+  .input-lanes {grid-template-columns: 1fr}
+  .input-lanes strong {grid-area: auto}
+  .prefix-flow div,.input-lanes div {font-size: 11px}
+  .diagram-compare {grid-template-columns: 1fr}
   .cache-series > div {grid-template-columns: minmax(0,7.5em) minmax(0,1fr) 3.8em; column-gap: 6px; font-size: 12px; line-height: 1.35}
   .cache-series b {font-size: 15px}
   .metrics {margin: 20px 0 25px}
