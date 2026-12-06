@@ -216,7 +216,7 @@ const filters=one('#filters');
       card.hidden=category!=='全部'&&card.dataset.category!==category;
       if(card.hidden)video.pause();else count++;
     }
-    one('.counter').textContent=count+' / '+cards.length;
+    one('.gallery-head .counter[aria-live]').textContent=count+' / '+cards.length;
   };
   filters.append(b);
 });
